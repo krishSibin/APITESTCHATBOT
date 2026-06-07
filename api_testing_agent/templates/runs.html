@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Test Runs</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1e1e1e;
+            color: #ddd;
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #444;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #333;
+        }
+
+        .PASS {
+            color: #00ff00;
+        }
+
+        .FAIL {
+            color: #ff4444;
+        }
+
+        a {
+            color: #4daafc;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>All Test Runs</h2>
+    <a href="/">&larr; Back to Chat</a>
+    <table>
+        <thead>
+            <tr>
+                <th>Session</th>
+                <th>Endpoint</th>
+                <th>Status</th>
+                <th>Latency</th>
+                <th>Verdict</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody id="runs"></tbody>
+    </table>
+    <script>
+        async function load() {
+            let r = await fetch('/runs/api');
+            let data = await r.json();
+            let tbody = document.getElementById("runs");
+            data.forEach(d => {
+                let tr = document.createElement("tr");
+                let verdictClass = d.verdict && d.verdict.includes("PASS") ? "PASS" : "FAIL";
+                tr.innerHTML = `
+                    <td>${d.session}</td>
+                    <td>${d.endpoint}</td>
+                    <td>${d.status}</td>
+                    <td>${d.latency.toFixed(2)}ms</td>
+                    <td class="${verdictClass}">${d.verdict}</td>
+                    <td>${d.timestamp}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+        load();
+    </script>
+</body>
+
+</html>

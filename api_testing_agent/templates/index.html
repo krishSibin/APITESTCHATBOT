@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>API Testing Agent</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1e1e1e;
+            color: #ddd;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: #252526;
+            padding: 20px;
+            border-right: 1px solid #333;
+            overflow-y: auto;
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            padding: 10px 20px;
+            background: #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-area {
+            padding: 20px;
+            border-top: 1px solid #333;
+            display: flex;
+            gap: 10px;
+        }
+
+        textarea {
+            flex: 1;
+            background: #3c3c3c;
+            border: 1px solid #555;
+            color: #fff;
+            padding: 10px;
+            border-radius: 4px;
+            resize: none;
+            height: 50px;
+        }
+
+        button {
+            background: #007acc;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0098ff;
+        }
+
+        .msg {
+            padding: 12px;
+            border-radius: 8px;
+            max-width: 85%;
+            white-space: pre-wrap;
+            font-family: 'Consolas', 'Monaco', monospace;
+            line-height: 1.4;
+            position: relative;
+        }
+
+        .user-msg {
+            background: #005f9e;
+            align-self: flex-end;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .agent-msg {
+            background: #2d2d2d;
+            align-self: flex-start;
+            border: 1px solid #444;
+            max-height: 600px;
+            overflow-y: auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        pre {
+            background: #111;
+            padding: 12px;
+            border-radius: 6px;
+            overflow-x: auto;
+            border: 1px solid #333;
+            margin: 10px 0;
+        }
+
+        a {
+            color: #4daafc;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2>Discovered APIs</h2>
+        <ul id="api-list"></ul>
+    </div>
+    <div class="main">
+        <div class="topbar">
+            <span>Session: <span id="session-lbl"></span></span>
+            <div>
+                <a href="/runs" style="margin-right: 15px;">View Runs</a>
+                <button onclick="newSession()">New Session</button>
+            </div>
+        </div>
+        <div class="chat-area" id="chat"></div>
+        <div class="input-area">
+            <textarea id="prompt" placeholder="Type here..."></textarea>
+            <button onclick="send()">Send</button>
+        </div>
+    </div>
+    <script>
+        let session_id = localStorage.getItem("session_id") || "default";
+        document.getElementById("session-lbl").innerText = session_id;
+
+        async function loadApis() {
+            let r = await fetch('/apis');
+            let data = await r.json();
+            let ul = document.getElementById("api-list");
+            ul.innerHTML = "";
+            data.forEach(d => {
+                let li = document.createElement("li");
+                li.innerText = `${d.name} (${d.endpoint_count} endpoints)`;
+                ul.appendChild(li);
+            });
+        }
+
+        function appendMsg(text, isUser) {
+            let d = document.createElement("div");
+            d.className = "msg " + (isUser ? "user-msg" : "agent-msg");
+            d.innerHTML = text;
+            document.getElementById("chat").appendChild(d);
+            document.getElementById("chat").scrollTop = document.getElementById("chat").scrollHeight;
+        }
+
+        async function send() {
+            let val = document.getElementById("prompt").value;
+            if (!val) return;
+            appendMsg(val, true);
+            document.getElementById("prompt").value = "";
+            let r = await fetch('/chat', {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: val, session_id: session_id })
+            });
+            let data = await r.json();
+            appendMsg(data.response, false);
+            session_id = data.session_id;
+            localStorage.setItem("session_id", session_id);
+            document.getElementById("session-lbl").innerText = session_id;
+        }
+
+        function newSession() {
+            session_id = "sess_" + Date.now();
+            localStorage.setItem("session_id", session_id);
+            document.getElementById("session-lbl").innerText = session_id;
+            document.getElementById("chat").innerHTML = "";
+            appendMsg("New session started.", false);
+        }
+
+        loadApis();
+    </script>
+</body>
+
+</html>

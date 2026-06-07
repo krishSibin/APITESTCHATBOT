@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Test Report - {{ session_id }}</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #f4f4f4;
+            padding: 20px;
+            color: #333;
+        }
+
+        .header {
+            background: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: #f9f9f9;
+        }
+
+        .PASS {
+            color: green;
+            font-weight: bold;
+        }
+
+        .FAIL {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>Report: {{ session_id }}</h1>
+        <p>Total: {{ total_tests }} | Passed: {{ passed }} | Failed: {{ failed }} | Pass Rate: {{ pass_rate }}%</p>
+        <p>Date: {{ export_date }}</p>
+    </div>
+    <table>
+        <tr>
+            <th>Endpoint</th>
+            <th>Status</th>
+            <th>Verdict</th>
+            <th>Latency</th>
+            <th>Analysis</th>
+        </tr>
+        {% for r in results %}
+        <tr>
+            <td>{{ r.endpoint }}</td>
+            <td>{{ r.status_code }}</td>
+            <td class="{% if 'PASS' in r.verdict %}PASS{% else %}FAIL{% endif %}">{{ r.verdict }}</td>
+            <td>{{ r.latency_ms | round(2) }}ms</td>
+            <td>{{ r.analysis }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+
+</html>

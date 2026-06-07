@@ -1,0 +1,13 @@
+openapi: 3.0.0
+info:
+  title: Sample Swagger
+  version: 1.0.0
+servers:
+  - url: https://jsonplaceholder.typicode.com
+paths:
+  /posts:
+    get:
+      summary: Get posts
+      responses:
+        '200':
+          description: OK
